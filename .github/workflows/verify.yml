@@ -1,0 +1,35 @@
+name: Verify CASH DNA
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/verify.yml']
+permissions:
+  contents: read
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - name: Execute notebook
+        run: |
+          python - <<'PY'
+          import nbformat
+          from nbclient import NotebookClient
+          path = 'notebooks/CASH_DNA.ipynb'
+          book = nbformat.read(path, 4)
+          NotebookClient(book, timeout=500, kernel_name='python3').execute()
+          nbformat.write(book, path)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cash-results
+          path: |
+            notebooks/
+            results/
+            docs/DATA_DICTIONARY.md
+      - run: python -m pytest -q
