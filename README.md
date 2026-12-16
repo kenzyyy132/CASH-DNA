@@ -28,7 +28,7 @@ Open the notebook using the environment above in Jupyter, or follow the [Colab h
 
 - [Data dictionary](docs/DATA_DICTIONARY.md) and [source records](data/data_banknote_authentication.txt)
 - [Development comparison](results/comparison.csv), [folds](results/folds.csv), [feature experiment](results/features.csv) and [test predictions](results/predictions.csv)
-- [Study notes](docs/STUDY_NOTES.md), [oral questions](docs/DISCUSSION_QUESTIONS.md) and [demo script](docs/DEMO_RECORDING.md)
+- [Study notes](docs/STUDY_NOTES.md), [oral questions](docs/DISCUSSION_QUESTIONS.md) and [short demo](docs/CASH_DNA_demo.mp4) and [demo notes](docs/DEMO_RECORDING.md)
 
 ## Attribution
 

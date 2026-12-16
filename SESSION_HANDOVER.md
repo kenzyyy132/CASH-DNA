@@ -1,5 +1,3 @@
 # Session handover
 
-Main contains the executed project. Training run 49892715860 produced the artifacts at commit 8e6569f. Verification run 49893646833 passed 12 tests and the Chrome smoke check. Inspect README.md and docs/FINAL_REPORT.md first. The notebook outputs are already populated. No training is needed for the demo. The test set has been evaluated and must not guide new model choices.
-
-Next action when course uploads arrive is to read the official PDF, ideas, previous tasks and teaching materials, update the checklist, then address any gaps. Keep numeric codes unless authoritative evidence appears. Use Python 3.12 and requirements.txt for a fresh installation. Run python -m pytest -q and python -m streamlit run app.py from the root. The manual read-only Actions workflow can reproduce artifacts. No deployment or submission was authorised.
+Course audit complete. See docs/REQUIREMENTS_CHECKLIST.md for the exact evidence and docs/CASH_DNA_demo.mp4 for the working demonstration. The GitHub upload at 5793dab is preserved. Training run 49892715860 supplied the unchanged results. Verification run 49898559949 tested the saved app without retraining. Use README.md for local launch. The next step is student review and submission. No deployment or submission has taken place. Hosted Colab remains untested.

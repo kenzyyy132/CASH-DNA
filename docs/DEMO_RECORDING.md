@@ -1,8 +1,5 @@
-# Recording guide · about four minutes
+# Short demonstration
 
-1. Open Overview. Introduce the loss from counterfeits and the four measurements. Explain why the interface uses numerical classes.
-2. Open ML Notebook. Show the source digest, duplicates and partition assertions. Explain the class boxplots and pairwise patterns.
-3. Jump to validation. Point to the default comparison and individual folds, then contrast products with the four originals. Identify the winner before scrolling to the test results.
-4. Show the held-out confusion matrix and ROC. Read correct and incorrect counts aloud. Use Model Performance to explain one permutation bar.
-5. Choose a real source row in Live Prediction. Analyse it before revealing its label. Explain the median replacement plot. Mention that this example may have been in development.
-6. End with limits on new cameras and currencies. Record the app window only. No deployment or video recording is included.
+[Watch the recorded Streamlit session](CASH_DNA_demo.mp4). The silent browser recording opens Overview, enters the four measurements from UCI row 1164, runs the saved model, shows the local explanation, and visits Model Performance and ML Notebook. The recording used a temporary local server on the verification runner. No public app is running.
+
+To repeat the prediction, choose row 1164 in Live Prediction. Analyse it and compare class 1 with the source. A score of 1 means three votes agreed. Replacing variance with its development median changes all three votes.
