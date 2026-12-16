@@ -1,2 +1,7 @@
-## Cloud training complete
-Executed all 12 code cells on Python 3.12.16 and committed results/. 12 tests passed. Independent distance reconstruction matched 270 votes. Course files still unavailable. Next verify browser rendering and final checklist.
+# CASH DNA progress
+
+1. **Source.** Cloned empty CASH-DNA, checked UCI documentation and verified the SHA-256 of data/data_banknote_authentication.txt. The official academic uploads were missing. Next step was the integrity audit.
+2. **Notebook.** Created notebooks/CASH_DNA.ipynb and requirements.txt. Confirmed 1,348 distinct vectors. The initial cloud run stopped at an input name assertion before scoring. Added an identity transformer and kept seed 42 and the original search. Next step was cloud execution.
+3. **Training.** GitHub Actions executed 12 code cells and saved results/ and docs/DATA_DICTIONARY.md. Three-neighbour KNN won with .99813 mean macro F1. The 270 test votes were all correct. Recomputed from UCI rows with no discrepancies. Next step was interface verification.
+4. **App.** Implemented app.py, .streamlit/config.toml and tests/test_project.py. All 12 tests passed. Headless Chrome reached all four pages and verified notebook images and code. All executed code and outputs were unchanged after adding interpretations. Next step was final documentation.
+5. **Delivery.** README.md and docs/ cover attribution, evaluation, reproduction, demo and oral study. Deployment withheld. Remaining action is to compare the missing course references against docs/REQUIREMENTS_CHECKLIST.md when supplied. Hosted Colab is unverified.

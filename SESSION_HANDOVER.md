@@ -1,2 +1,5 @@
-## Setup — Cloned empty repository. Downloaded UCI archive to extract data/. Next verify references and run notebook. No coursework visible yet.
-## Implementation — Verified UCI SHA256 and pushed dataset. Prepared notebook source, app.py, tests and oral guides. Package downloads interrupted, retry in progress. Next execute notebook and verify saved outputs.
+# Session handover
+
+Main contains the executed project. Training run 49892715860 produced the artifacts at commit 8e6569f. Verification run 49893646833 passed 12 tests and the Chrome smoke check. Inspect README.md and docs/FINAL_REPORT.md first. The notebook outputs are already populated. No training is needed for the demo. The test set has been evaluated and must not guide new model choices.
+
+Next action when course uploads arrive is to read the official PDF, ideas, previous tasks and teaching materials, update the checklist, then address any gaps. Keep numeric codes unless authoritative evidence appears. Use Python 3.12 and requirements.txt for a fresh installation. Run python -m pytest -q and python -m streamlit run app.py from the root. The manual read-only Actions workflow can reproduce artifacts. No deployment or submission was authorised.

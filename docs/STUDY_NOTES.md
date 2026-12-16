@@ -20,3 +20,7 @@ Divide correct predictions by total evaluated rows for accuracy. In a confusion 
 The app loads the saved pipeline, checks four finite inputs in order and calls predict and predict_proba. The latter produces model support without calibration. For a local bar we replace one value with a typical development value and subtract the new score from the old one. For global bars we shuffle one column within validation rows and measure the loss of macro F1.
 
 SHAP would average each feature's contribution across different feature subsets relative to a background. We used direct sensitivity checks because they can be explained in a few lines. Neither method establishes cause. Test performance on distinct vectors does not cover every scanner, currency or physical note.
+
+## Numbers to remember
+
+1,372 original rows minus 24 repeats left 1,348. Development used 1,078 and the test used 270. Three equal votes on four standardised measurements gave 99.81% mean validation accuracy. There were two out-of-fold errors. Test accuracy was (148 + 122) / 270 = 100%. The largest global influence was variance. Row 1164 shows how replacing variance can reverse a decision.
