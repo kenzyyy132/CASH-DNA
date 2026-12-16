@@ -1,2 +1,2 @@
-## Experiment
-UCI source verified. Course files absent. App, notebook and tests committed. Cloud run detected a schema assertion before scoring. Identity transform added. Next verify cloud execution and app.
+## Cloud training complete
+Executed all 12 code cells on Python 3.12.16 and committed results/. 12 tests passed. Independent distance reconstruction matched 270 votes. Course files still unavailable. Next verify browser rendering and final checklist.
