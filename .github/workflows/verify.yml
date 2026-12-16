@@ -2,7 +2,7 @@ name: Verify CASH DNA
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/verify.yml', 'app.py', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
+    paths: ['.github/workflows/verify.yml', 'app.py', 'artwork.py', 'style.css', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
 permissions:
   contents: read
 jobs:
@@ -33,11 +33,11 @@ jobs:
               page = browser.new_page(viewport={'width':1440,'height':960})
               page.goto('http://127.0.0.1:8501')
               page.get_by_text('Reading the patterns in cash',exact=True).first.wait_for()
-              for name,expected in [('Live Prediction','Analyse measurements'),('Model Performance','Global sensitivity'),('ML Notebook','11. Conclusion')]:
-                  page.locator('[data-testid="stSidebar"]').get_by_text(name,exact=True).first.click()
+              for name,expected in [('Laboratory','Analyse measurements'),('Intelligence','Global sensitivity'),('ML Notebook','11. Conclusion')]:
+                  page.locator('[role="radiogroup"]').get_by_text(name,exact=True).first.click()
                   page.get_by_text(expected,exact=True).first.wait_for()
                   assert not page.locator('[data-testid="stException"]').count()
-                  if name=='Live Prediction':
+                  if name=='Laboratory':
                       import csv
                       with open('data/data_banknote_authentication.txt') as source:
                           row = list(csv.reader(source))[1164]
