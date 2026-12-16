@@ -2,7 +2,7 @@ name: Verify CASH DNA
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/verify.yml', 'app.py', 'tests/**', 'notebooks/**']
+    paths: ['.github/workflows/verify.yml', 'app.py', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
 permissions:
   contents: read
 jobs:
@@ -14,12 +14,16 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install -r requirements.txt
-      - run: python -m pytest -q
+      - name: Check isolated Community Cloud dependencies
+        run: |
+          python -m pip install uv
+          uv venv .cloud --python 3.12
+          uv pip install --python .cloud/bin/python -r requirements.txt
+          uv pip check --python .cloud/bin/python
       - name: Browser smoke test
         run: |
           python -m pip install playwright
-          python -m streamlit run app.py --server.address=127.0.0.1 --server.headless=true --browser.gatherUsageStats=false &
+          .cloud/bin/python -m streamlit run app.py --server.address=127.0.0.1 --server.headless=true --browser.gatherUsageStats=false &
           sleep 6
           python - <<'PY'
           from playwright.sync_api import sync_playwright
@@ -33,14 +37,28 @@ jobs:
                   page.locator('[data-testid="stSidebar"]').get_by_text(name,exact=True).first.click()
                   page.get_by_text(expected,exact=True).first.wait_for()
                   assert not page.locator('[data-testid="stException"]').count()
+                  if name=='Live Prediction':
+                      import csv
+                      with open('data/data_banknote_authentication.txt') as source:
+                          row = list(csv.reader(source))[1164]
+                      for field,value in zip(['Variance','Skewness','Curtosis','Entropy'],row):
+                          page.get_by_role('textbox',name=field,exact=True).fill(value)
+                          page.keyboard.press('Tab')
+                          page.wait_for_timeout(900)
+                      page.get_by_text('Analyse measurements',exact=True).first.click()
+                      page.get_by_text('What changed the vote?',exact=True).wait_for()
+                      assert page.locator('[data-testid=stMetricValue]').first.inner_text().strip()==row[4]
                   print(name,'rendered')
               assert page.locator('[data-testid="stImage"] img').count() >= 8
               assert page.locator('[data-testid="stCode"]').count() >= 12
               browser.close()
           PY
+      - run: uv pip install --python .cloud/bin/python pytest==8.4.1
+      - run: .cloud/bin/python -m pytest -q
       - name: Reproduce experiment on manual request
         if: github.event_name == 'workflow_dispatch'
         run: |
+          python -m pip install -r requirements-dev.txt
           python - <<'PY'
           import nbformat
           from nbclient import NotebookClient
