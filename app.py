@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parent
 R = ROOT / "results"
 COLS = ["variance", "skewness", "curtosis", "entropy"]
 
-@st.cache_resource
+@st.cache_resource(show_spinner="CASH DNA · Loading the saved KNN pipeline…")
 def load_model():
     return joblib.load(R/"model.joblib")
 
@@ -26,7 +26,8 @@ def validate(values):
     return row
 
 from study_views import MEANINGS, distribution, explorer, validation_table, model_study, errors_and_report
-from artwork import icon, brand, banknote, uri
+from artwork import icon, uri
+from branding import VISUALS, cover, footer, masthead, team_panel, visual
 
 
 NAMES = ['Variance','Skewness','Curtosis','Entropy']
@@ -56,19 +57,20 @@ def score_strip(values):
 
 def menu():
     css = (ROOT/'style.css').read_text(encoding='utf8')
+    css = css.replace('ENGRAVED_PATTERN',visual('engraving')).replace('FOLDED_NOTE',visual('fold'))
     for i,name in enumerate(['overview','data','lab','model','book'],1):
         src = uri(icon(name).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
         css += f'.st-key-section label:nth-of-type({i}) p:before {{ mask-image:url("{src}"); }}'
     html('<style>'+css+'</style>')
     with st.container(key='mast'):
         left,right=st.columns([.24,.76],vertical_alignment='center')
-        left.html(f'<div class="word"><img src="{brand()}" alt=""/>CASH<span>DNA</span></div>')
+        left.html(masthead())
         return right.radio('Workspace',list(PAGES),format_func=PAGES.get,horizontal=True,
                            label_visibility='collapsed',key='section')
 
 def notes_scene():
     # Embed the local illustration once. Each layer has its own path and speed.
-    return f"""<div class="flight" aria-hidden="true" style="--paper:url('{banknote()}')">
+    return f"""<div class="flight" aria-hidden="true" style="--paper:url('{visual('specimen')}')">
         <i class="far"></i><i class="high"></i><i class="main-note"></i><i class="near"></i><i class="flyby"></i>
     </div>"""
 
@@ -87,17 +89,18 @@ def overview(data, comp, metrics, bundle):
     with st.container(key='intro'):
         copy, art = st.columns([.50,.50],vertical_alignment='center')
         with copy:
-            html("""<div class="eyebrow">Financial forensics &nbsp; / &nbsp; Banknote study</div>
-            <h1 class="question">Can a banknote reveal its <i>identity</i> in four numbers?</h1>
-            <p class="lead">Look beyond the printed design. Explore the statistical fingerprint of a banknote and see how its nearest neighbours vote.</p>""")
+            html("""<div class="eyebrow">CASH <span>DNA</span></div>
+            <h1 class="question">EVERY BANKNOTE HAS A <i>FINGERPRINT.</i></h1>
+            <p class="lead">Discover the hidden statistical patterns behind banknote classification through explainable machine learning.</p>""")
             with st.container(key='actions'):
                 one,two = st.columns(2)
                 with one:
                     go('Open laboratory','Live Prediction','start',True)
                 with two:
                     go('Explore notebook','ML Notebook','study')
+            html('<a class="meet" href="#team">Meet the team ↓</a>')
         art.html(f"""<div class="art" role="img" aria-label="Decorative CASH DNA banknotes">
-            <div class="halo"></div>{notes_scene()}
+            <div class="halo"></div><img class="bundles" alt="" src="{visual('bundles')}">{notes_scene()}
             <div class="plate">CASH DNA &nbsp; / &nbsp; SPECIMEN SERIES &nbsp; 01</div></div>""")
     score_strip([('data','UCI records',f'{len(data):,}',f'{len(clean):,} distinct rows'),
                  ('layers','Image features',len(COLS),f'{data["class"].nunique()} target classes'),
@@ -105,15 +108,16 @@ def overview(data, comp, metrics, bundle):
                  ('target','Test accuracy',f'{metrics["accuracy"]:.0%}',f'{metrics["correct"]} of {metrics["correct"]+metrics["incorrect"]} correct')])
 
     sub('01 / The question','Reading the patterns in cash')
+    st.markdown('**Can four numbers capture enough of a banknote’s texture to predict its class?**')
     left,right = st.columns([1.1,1],gap='large')
     with left:
         st.write('A counterfeit can leave a shopkeeper with a loss. Two notes that look alike can have different textures. Could those differences help a reviewer decide which specimens need closer inspection?')
-        st.write('We chose this problem because it lets us follow a decision from four measurements to a vote. A wavelet transform picks out image details at different scales. Machine learning finds patterns in the resulting numbers using labelled examples.')
+        st.write('We chose this problem because it lets us follow a decision from four measurements to a vote. A wavelet transform picks out image details at different scales. Our Machine Learning coursework gave us a way to test the idea. We cleaned the data, compared three classifiers on the same examples and checked the best one on unseen rows.')
         st.write('**What we can claim** · We predict the recorded class, 0 or 1. The dataset does not identify which code means genuine. This teaching tool cannot verify a photograph or certify cash.')
     with right:
         st.subheader('Inside the collection')
         st.markdown('[Volker Lohweg · UCI Banknote Authentication](https://doi.org/10.24432/C55P57) · CC BY 4.0. An industrial camera recorded the images.')
-        st.caption(f'{len(data)-len(clean)} repeated rows removed · {len(clean):,} distinct records by class')
+        html(f'<div class="cleanflow"><div>{len(data):,}<small>Original</small></div><b>→</b><div>−{len(data)-len(clean)}<small>Duplicates</small></div><b>→</b><div>{len(clean):,}<small>Distinct</small></div></div>')
         distribution(clean)
         st.write(f'**{sizes.development:,}** for development &nbsp; / &nbsp; **{sizes.test}** reserved for the final test')
     st.caption('Original UCI records · First five rows. The four measurements are the inputs (X). Class is the target (y).')
@@ -127,11 +131,12 @@ def overview(data, comp, metrics, bundle):
         counts,_ = np.histogram(values,bins=26)
         bars = ''.join(f'<i style="height:{max(1,int(100*v/counts.max()))}%"></i>' for v in counts)
         title = 'Curtosis (kurtosis)' if j==2 else name
-        cards += f"""<article><small>0{j+1} / {name.upper()}</small><div class="hist">{bars}</div>
+        cards += f"""<article><small>0{j+1} / {name.upper()}</small>
+           <img class="motif" alt="Decorative {name} pattern" src="{visual(COLS[j])}"><div class="hist">{bars}</div>
            <div class="limits"><span>{values.min():.2f}</span><span>{values.max():.2f}</span></div>
-           <h3>{title}</h3><p>{note}</p></article>"""
+           <h3>{title}</h3><p>{note}</p><small>Row 0 · {values.iloc[0]:g}</small></article>"""
     html(f'<div class="features">{cards}</div>')
-    st.caption('Each histogram shows the original records from low to high. A tall bar means many examples fall in that range. Heights are scaled separately.')
+    st.caption('Gold lines are illustrations. Each bar histogram shows the original records from low to high. A tall bar means many examples fall in that range. Heights are scaled separately.')
 
     sub('03 / Method','From raw data to a decision')
     steps = [('Dataset','Read the UCI rows'),('Cleaning','Remove repeats'),('EDA','Explore patterns'),
@@ -166,6 +171,9 @@ def overview(data, comp, metrics, bundle):
         st.write(f"KNN predicted class {int(example.predicted)} with a vote score of {score:.3f}. The recorded class was {int(example.actual)}.")
         st.write(f"Replacing only {feature} with its development median changed the score for that class to {changed:.3f}. This tells us how much that value mattered for this row.")
         st.button('Try this record in the laboratory', on_click=open_example, args=(int(index),),type='primary')
+
+
+    html(team_panel())
 
 
 def range_chart(row,bundle):
@@ -211,7 +219,7 @@ def prediction(bundle,data):
                 st.info(f"Original row {index} · class {data.loc[index,'class']}. This label applies to the unedited record.")
         with right:
             st.subheader('Feature profile')
-            html(f'<div class="reader">{notes_scene()}<div>NUMERICAL INPUT ONLY<br><small>Decorative specimen · No photo scan</small></div></div>')
+            html(f'<div class="reader"><img src="{visual("inspection")}" alt="Illustrated inspection lens and fictional note"><div>NUMERICAL INPUT ONLY<br><small>Illustration · No photo scan</small></div></div>')
             try:
                 row=validate(values)
             except ValueError:
@@ -343,7 +351,7 @@ def intelligence(comp, metrics):
 
 def notebook():
     book = json.loads((ROOT/"notebooks/CASH_DNA.ipynb").read_text(encoding="utf8"))
-    html('<div class="eyebrow">04 / Academic record</div>')
+    html(cover())
     st.caption('Read-only · Saved execution numbers, source and outputs. Copy a cell or open the full notebook in Colab. No code runs here.')
     st.link_button("Open in Google Colab", "https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA.ipynb")
     short=['Problem','Cleaning','Explore','Prepare','Defaults','Tuning','Errors','Save model','Test','Explain a vote','Conclusion']
@@ -360,8 +368,10 @@ def notebook():
     html('<nav class="toc" aria-label="Notebook contents">'+''.join(
         f'<a href="#part-{i}"><b>{i+1:02}</b>{name}</a>' for i,name in enumerate(short))+'</nav>')
     number = 0
-    for cell in book["cells"]:
+    for index, cell in enumerate(book["cells"]):
         source = "".join(cell["source"])
+        if index == 0:  # The styled cover above presents the same academic credits.
+            source = source[source.index("## 1. "):]
         if cell["cell_type"]=="markdown":
             for block in source.split("\n## "):
                 if block.startswith("## ") or (block and block[0].isdigit() and ". " in block.splitlines()[0]):
@@ -389,7 +399,7 @@ def notebook():
 
 
 def main():
-    st.set_page_config(page_title='CASH DNA · Banknote Intelligence Lab',layout='wide',initial_sidebar_state='collapsed')
+    st.set_page_config(page_title='CASH DNA · Banknote Intelligence Lab',page_icon=str(VISUALS/'favicon.png'),layout='wide',initial_sidebar_state='collapsed')
     page=menu()
     if page != "Live Prediction":
         st.session_state.pop("example", None)
@@ -415,7 +425,7 @@ def content(page):
             prediction(bundle,data)
         else:
             intelligence(comp,m)
-    html('<footer class="disclosure">CASH DNA &nbsp; / &nbsp; Educational use only. The artwork is decorative. UCI does not say which class means genuine. This app cannot certify currency.</footer>')
+    html(footer())
 
 if __name__=='__main__':
     main()

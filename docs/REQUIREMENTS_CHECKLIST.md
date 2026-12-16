@@ -1,5 +1,19 @@
 # CASH DNA | Official requirements checklist
 
+<!-- academic-cover -->
+### Explainable Banknote Authentication Using Machine Learning
+
+**Egyptian Chinese University (ECU) · Machine Learning**
+
+**Prepared by**<br>
+Kenzy Amir Mahmoud<br>
+Mohammad Mostafa Shalaby
+
+**Supervised by**<br>
+Dr. Noha Yehia — Course Instructor<br>
+Eng. Doha Khaled — Teaching Assistant
+<!-- /academic-cover -->
+
 Checked against all five pages of the [official project requirements](https://github.com/kenzyyy132/CASH-DNA/blob/5793daba35484a16284cbaee2c25df0e7c00806a/ML_Project_Requirements_Final.pdf). Section numbers refer to [CASH_DNA.ipynb](../notebooks/CASH_DNA.ipynb). In [n] identifies a saved execution number. The applicable task is supervised binary classification.
 
 | PDF | Mandatory check | Exact location and evidence | Status |

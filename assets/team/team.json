@@ -1,0 +1,22 @@
+{
+  "project": "CASH DNA",
+  "title": "Explainable Banknote Authentication Using Machine Learning",
+  "university": "Egyptian Chinese University",
+  "initials": "ECU",
+  "course": "Machine Learning",
+  "show_student_ids": false,
+  "students": [
+    {
+      "name": "Kenzy Amir Mahmoud",
+      "monogram": "KA",
+      "student_id": null
+    },
+    {
+      "name": "Mohammad Mostafa Shalaby",
+      "monogram": "MS",
+      "student_id": null
+    }
+  ],
+  "instructor": "Dr. Noha Yehia",
+  "assistant": "Eng. Doha Khaled"
+}

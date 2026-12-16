@@ -2,7 +2,7 @@ name: Verify CASH DNA
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/verify.yml', 'app.py', 'artwork.py', 'study_views.py', 'style.css', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
+    paths: ['.github/workflows/verify.yml', 'app.py', 'artwork.py', 'study_views.py', 'branding.py', 'assets/**', 'style.css', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
 permissions:
   contents: read
 jobs:
@@ -33,6 +33,10 @@ jobs:
               page = browser.new_page(viewport={'width':1440,'height':960})
               page.goto('http://127.0.0.1:8501')
               page.get_by_text('Reading the patterns in cash',exact=True).first.wait_for()
+              page.locator('.identity').last.wait_for()
+              assert page.locator('.identity').count() == 2
+              assert 'student id' not in page.locator('.people').inner_text().lower()
+              assert page.locator('.academicfoot a').count() == 3
               for name,expected in [('Dataset','Should we add features?'),('Laboratory','Analyse measurements'),('Intelligence','Global sensitivity'),('ML Notebook','11. Conclusion')]:
                   page.locator('[role="radiogroup"]').get_by_text(name,exact=True).first.click()
                   page.get_by_text(expected,exact=True).first.wait_for()
@@ -50,6 +54,7 @@ jobs:
                       assert page.locator('[data-testid=stMetricValue]').first.inner_text().strip()==row[4]
                   print(name,'rendered')
               assert page.locator('[data-testid="stImage"] img').count() >= 8
+              assert page.locator('.academic .byline').count() == 1
               assert page.locator('[data-testid="stCode"]').count() >= 12
               page.locator('.toc a').nth(8).click()
               page.locator('[role="radiogroup"]').get_by_text('Overview',exact=True).click()

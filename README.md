@@ -1,5 +1,20 @@
 # CASH DNA
+
+<!-- academic-cover -->
 ### Explainable Banknote Authentication Using Machine Learning
+
+**Egyptian Chinese University (ECU) · Machine Learning**
+
+**Prepared by**<br>
+Kenzy Amir Mahmoud<br>
+Mohammad Mostafa Shalaby
+
+**Supervised by**<br>
+Dr. Noha Yehia — Course Instructor<br>
+Eng. Doha Khaled — Teaching Assistant
+<!-- /academic-cover -->
+
+[Open CASH DNA](https://cash-dna.streamlit.app/) · [Submission guide](docs/SUBMISSION.md) · [Original artwork](assets/visuals/README.md)
 
 [Read the executed notebook](notebooks/CASH_DNA.ipynb) · [Open in Colab](https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA.ipynb) · [Final report](docs/FINAL_REPORT.md) · [Checklist](docs/REQUIREMENTS_CHECKLIST.md)
 

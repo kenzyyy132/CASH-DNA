@@ -1,5 +1,19 @@
 # CASH DNA | Final report
 
+<!-- academic-cover -->
+### Explainable Banknote Authentication Using Machine Learning
+
+**Egyptian Chinese University (ECU) · Machine Learning**
+
+**Prepared by**<br>
+Kenzy Amir Mahmoud<br>
+Mohammad Mostafa Shalaby
+
+**Supervised by**<br>
+Dr. Noha Yehia — Course Instructor<br>
+Eng. Doha Khaled — Teaching Assistant
+<!-- /academic-cover -->
+
 ## Question and scope
 
 Can four image summaries distinguish two banknote specimen classes? For financial analysts and students we compared three supervised classifiers, using majority voting as a reference. Our criterion was to beat majority macro F1 and aim for 97% accuracy on reserved data. This is a numerical decision-support exercise. It does not inspect currency photos.
