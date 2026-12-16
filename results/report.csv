@@ -1,0 +1,5 @@
+,precision,recall,f1-score,support
+0,1.0,1.0,1.0,148.0
+1,1.0,1.0,1.0,122.0
+macro avg,1.0,1.0,1.0,270.0
+weighted avg,1.0,1.0,1.0,270.0

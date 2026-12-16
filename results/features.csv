@@ -1,0 +1,7 @@
+model,terms,configurations,parameters,macro_f1,sd,accuracy
+KNN,passthrough,6,"{'model__n_neighbors': 3, 'model__weights': 'uniform', 'products': 'passthrough'}",0.9981285014441943,0.002292123039992354,0.9981438415159346
+KNN,products,6,"{'model__n_neighbors': 3, 'model__weights': 'uniform', 'products': PolynomialFeatures(include_bias=False, interaction_only=True)}",0.9953202462981364,0.002964830145707067,0.9953574504737295
+Tree,passthrough,12,"{'model__criterion': 'entropy', 'model__max_depth': 10, 'model__min_samples_leaf': 1, 'products': 'passthrough'}",0.9841066474603206,0.006333830781058251,0.9842248062015504
+Tree,products,12,"{'model__criterion': 'entropy', 'model__max_depth': 10, 'model__min_samples_leaf': 1, 'products': PolynomialFeatures(include_bias=False, interaction_only=True)}",0.9831724323621819,0.006979525029894637,0.9833161068044788
+Forest,passthrough,8,"{'model__max_depth': 8, 'model__min_samples_leaf': 1, 'model__n_estimators': 50, 'products': 'passthrough'}",0.9915882523789303,0.004574062303768022,0.9916494401378122
+Forest,products,8,"{'model__max_depth': None, 'model__min_samples_leaf': 1, 'model__n_estimators': 50, 'products': PolynomialFeatures(include_bias=False, interaction_only=True)}",0.995342715940874,0.0072117633295415776,0.9953703703703705
