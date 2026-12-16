@@ -1,0 +1,4 @@
+*.txt -text
+*.csv -text
+*.joblib binary
+*.png binary
