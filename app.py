@@ -25,6 +25,7 @@ def validate(values):
         raise ValueError("All four numbers must be finite.")
     return row
 
+from study_views import MEANINGS, distribution, explorer, validation_table, model_study, errors_and_report
 from artwork import icon, brand, banknote, uri
 
 
@@ -33,7 +34,7 @@ NOTES = ['How spread out the image details are',
          'Whether the values lean more to one side',
          'How common extreme values are (kurtosis)',
          'How unpredictable the image pattern is']
-PAGES = {'Overview':'Overview','Live Prediction':'Laboratory','Model Performance':'Intelligence','ML Notebook':'ML Notebook'}
+PAGES = {'Overview':'Overview','Dataset Explorer':'Dataset','Live Prediction':'Laboratory','Model Performance':'Intelligence','ML Notebook':'ML Notebook'}
 
 html = st.html
 
@@ -55,55 +56,117 @@ def score_strip(values):
 
 def menu():
     css = (ROOT/'style.css').read_text(encoding='utf8')
-    for i,name in enumerate(['overview','lab','model','book'],1):
+    for i,name in enumerate(['overview','data','lab','model','book'],1):
         src = uri(icon(name).replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '))
         css += f'.st-key-section label:nth-of-type({i}) p:before {{ mask-image:url("{src}"); }}'
     html('<style>'+css+'</style>')
     with st.container(key='mast'):
-        left,right=st.columns([.32,.68],vertical_alignment='center')
+        left,right=st.columns([.24,.76],vertical_alignment='center')
         left.html(f'<div class="word"><img src="{brand()}" alt=""/>CASH<span>DNA</span></div>')
         return right.radio('Workspace',list(PAGES),format_func=PAGES.get,horizontal=True,
                            label_visibility='collapsed',key='section')
 
 def notes_scene():
-    # One original illustration, reused at different distances.
+    # Embed the local illustration once. Each layer has its own path and speed.
     return f"""<div class="flight" aria-hidden="true" style="--paper:url('{banknote()}')">
-        <i class="far"></i><i class="high"></i><i class="main-note"></i><i class="near"></i>
+        <i class="far"></i><i class="high"></i><i class="main-note"></i><i class="near"></i><i class="flyby"></i>
     </div>"""
 
 
-def overview(data,comp,metrics):
+def go(label, page, key, primary=False):
+    st.button(label, key=key, on_click=switch, args=(page,),
+              type='primary' if primary else 'secondary',use_container_width=True)
+
+
+def overview(data, comp, metrics, bundle):
     tuned = comp.loc['KNN tuned']
+    model = bundle['pipeline']['model']
+    split = pd.read_csv(R/'split.csv')
+    sizes = split.partition.value_counts()
+    clean = data.loc[split.row]
     with st.container(key='intro'):
-        copy,art=st.columns([.51,.49],vertical_alignment='center')
+        copy, art = st.columns([.50,.50],vertical_alignment='center')
         with copy:
-            html("""<div class="eyebrow">Banknote intelligence lab</div>
-            <h1 class="question">Can the hidden statistical <i>fingerprint</i> of a banknote reveal its identity?</h1>
-            <p class="lead">Try a real UCI record. Four measurements go in, and the three closest examples vote for class 0 or 1.</p>""")
-            st.button('Open laboratory',icon=':material/arrow_forward:',type='primary',on_click=switch,args=('Live Prediction',))
+            html("""<div class="eyebrow">Financial forensics &nbsp; / &nbsp; Banknote study</div>
+            <h1 class="question">Can a banknote reveal its <i>identity</i> in four numbers?</h1>
+            <p class="lead">Look beyond the printed design. Explore the statistical fingerprint of a banknote and see how its nearest neighbours vote.</p>""")
+            with st.container(key='actions'):
+                one,two = st.columns(2)
+                with one:
+                    go('Open laboratory','Live Prediction','start',True)
+                with two:
+                    go('Explore notebook','ML Notebook','study')
         art.html(f"""<div class="art" role="img" aria-label="Decorative CASH DNA banknotes">
-        {notes_scene()}<div class="plate">CASH DNA &nbsp; / &nbsp; illustration only</div></div>""")
-    score_strip([('data','UCI records',f'{len(data):,}','Banknote specimens'),
-                 ('layers','Input features',len(COLS),'Image measurements'),
-                 ('pulse','Validation accuracy',f'{tuned.accuracy:.2%}','Average of five rounds'),
+            <div class="halo"></div>{notes_scene()}
+            <div class="plate">CASH DNA &nbsp; / &nbsp; SPECIMEN SERIES &nbsp; 01</div></div>""")
+    score_strip([('data','UCI records',f'{len(data):,}',f'{len(clean):,} distinct rows'),
+                 ('layers','Image features',len(COLS),f'{data["class"].nunique()} target classes'),
+                 ('pulse','KNN validation',f'{tuned.accuracy:.2%}','Five-fold average'),
                  ('target','Test accuracy',f'{metrics["accuracy"]:.0%}',f'{metrics["correct"]} of {metrics["correct"]+metrics["incorrect"]} correct')])
-    sub('01 / Evidence','Reading the patterns in cash')
-    st.markdown('Counterfeit detection is a classification problem. The [UCI dataset](https://doi.org/10.24432/C55P57) gives us four measurements from each banknote image. These are our **inputs (X)**. The **target (y)** is the recorded class, 0 or 1. UCI does not say which code means genuine.')
-    cards=''
-    for j,(name,note) in enumerate(zip(NAMES,NOTES)):
-        counts,_=np.histogram(data[COLS[j]],bins=32)
-        bars=''.join(f'<i style="height:{max(2,int(100*v/counts.max()))}%"></i>' for v in counts)
-        cards+=f'<article><div class="hist">{bars}</div><h3>{name}</h3><p>{note}.</p></article>'
+
+    sub('01 / The question','Reading the patterns in cash')
+    left,right = st.columns([1.1,1],gap='large')
+    with left:
+        st.write('A counterfeit can leave a shopkeeper with a loss. Two notes that look alike can have different textures. Could those differences help a reviewer decide which specimens need closer inspection?')
+        st.write('We chose this problem because it lets us follow a decision from four measurements to a vote. A wavelet transform picks out image details at different scales. Machine learning finds patterns in the resulting numbers using labelled examples.')
+        st.write('**What we can claim** · We predict the recorded class, 0 or 1. The dataset does not identify which code means genuine. This teaching tool cannot verify a photograph or certify cash.')
+    with right:
+        st.subheader('Inside the collection')
+        st.markdown('[Volker Lohweg · UCI Banknote Authentication](https://doi.org/10.24432/C55P57) · CC BY 4.0. An industrial camera recorded the images.')
+        st.caption(f'{len(data)-len(clean)} repeated rows removed · {len(clean):,} distinct records by class')
+        distribution(clean)
+        st.write(f'**{sizes.development:,}** for development &nbsp; / &nbsp; **{sizes.test}** reserved for the final test')
+    st.caption('Original UCI records · First five rows. The four measurements are the inputs (X). Class is the target (y).')
+    st.dataframe(data.head(),hide_index=True,use_container_width=True)
+    go('Explore the dataset','Dataset Explorer','data_link')
+
+    sub('02 / Image evidence','Four ways to describe a pattern')
+    cards = ''
+    for j, (name,note) in enumerate(zip(NAMES,MEANINGS)):
+        values = data[COLS[j]]
+        counts,_ = np.histogram(values,bins=26)
+        bars = ''.join(f'<i style="height:{max(1,int(100*v/counts.max()))}%"></i>' for v in counts)
+        title = 'Curtosis (kurtosis)' if j==2 else name
+        cards += f"""<article><small>0{j+1} / {name.upper()}</small><div class="hist">{bars}</div>
+           <div class="limits"><span>{values.min():.2f}</span><span>{values.max():.2f}</span></div>
+           <h3>{title}</h3><p>{note}</p></article>"""
     html(f'<div class="features">{cards}</div>')
-    st.caption('Read each histogram from low to high. Taller bars mean more records in that range.')
-    sub('02 / Method','From specimen to decision')
-    split=pd.read_csv(R/'split.csv')
-    sizes=split.partition.value_counts()
-    steps=[('Clean',f'{len(data)-len(split)} repeated rows excluded'),('Split',f'{sizes.development:,} development · {sizes.test} test'),
-           ('Compare','Check three models over five rounds'),('Test','Check the winner on unseen records')]
-    html('<div class="steps">'+''.join(f'<div><small>0{i}</small><b>{a}</b><p>{b}</p></div>' for i,(a,b) in enumerate(steps,1))+'</div>')
-    st.write('KNN had the best validation score. It got every test row right, but a new camera or type of banknote could give different results.')
-    st.button('Explore model intelligence',on_click=switch,args=('Model Performance',),icon=':material/monitoring:')
+    st.caption('Each histogram shows the original records from low to high. A tall bar means many examples fall in that range. Heights are scaled separately.')
+
+    sub('03 / Method','From raw data to a decision')
+    steps = [('Dataset','Read the UCI rows'),('Cleaning','Remove repeats'),('EDA','Explore patterns'),
+             ('Preprocessing','Scale KNN inputs'),('Training','Fit three models'),('Cross-validation','Rotate five folds'),
+             ('Tuning','Compare settings'),('Evaluation','Test the winner once'),('Prediction','Count nearby votes'),('XAI','Explain the result')]
+    html('<div class="journey">'+''.join(f'<div><small>{i:02}</small><b>{a}</b><p>{b}</p></div>' for i,(a,b) in enumerate(steps,1))+'</div>')
+    sub('04 / Development','Which model should we choose?')
+    a,b = st.columns(2,gap='large')
+    with a:
+        validation_table(comp)
+    with b:
+        st.subheader('Selected · K-nearest neighbours')
+        st.write(f"KNN had the highest validation macro F1 ({tuned.f1:.4f}). This score balances precision and recall and gives each class equal weight. We chose the model before opening the final test set.")
+        st.write(f"**k = {model.n_neighbors}** · {model.weights} weights · {model.metric} distance (p = {model.p}). StandardScaler puts the four inputs on comparable scales. Each neighbour has one vote.")
+        go('Inspect model intelligence','Model Performance','model_link')
+    sub('05 / Held-out test','What happened on unseen rows?')
+    test_results(metrics)
+    sub('06 / Explainable AI','What shaped the decision?')
+    a,b = st.columns(2,gap='large')
+    with a:
+        st.subheader('Overall · permutation importance')
+        impact(pd.read_csv(R/'importance.csv').mean().sort_values(ascending=False))
+        st.caption('Shuffle one feature and measure the drop in validation macro F1. A longer bar means the model relied more on that feature.')
+    with b:
+        local = pd.read_csv(R/'local.csv',index_col='row')
+        index = local.abs().max(axis=1).idxmax()
+        example = pd.read_csv(R/'predictions.csv',index_col='row').loc[index]
+        feature = local.loc[index].abs().idxmax()
+        score = example.score_1 if example.predicted == 1 else 1-example.score_1
+        changed = score-local.loc[index,feature]
+        st.subheader(f'One decision · UCI row {index}')
+        st.write(f"KNN predicted class {int(example.predicted)} with a vote score of {score:.3f}. The recorded class was {int(example.actual)}.")
+        st.write(f"Replacing only {feature} with its development median changed the score for that class to {changed:.3f}. This tells us how much that value mattered for this row.")
+        st.button('Try this record in the laboratory', on_click=open_example, args=(int(index),),type='primary')
+
 
 def range_chart(row,bundle):
     parts=[]
@@ -126,13 +189,18 @@ def impact(series,local=False):
         body+=f'<div><b>{name.title()}</b><span><i style="left:{pos}%;width:{w}%;background:var(--{"gold" if val<0 else "mint"})"></i></span><strong>{val:+.3f}</strong></div>'
     html(f'<div class="impact {"local" if local else ""}">{body}</div>')
 
+def open_example(index):
+    st.session_state.example = index
+    switch('Live Prediction')
+
+
 def prediction(bundle,data):
-    heading('01 / Live experiment','Authentication laboratory','Choose a UCI row or enter four numbers. The K-nearest neighbours (KNN) model puts the measurements on the same scale and finds the three closest training rows.')
+    heading('02 / Live experiment','Authentication laboratory','Choose a UCI row or enter four numbers. The K-nearest neighbours (KNN) model puts the measurements on the same scale and finds the three closest training rows.')
     with st.container(key='bench'):
         left,right=st.columns([1.1,1],gap='large')
         with left:
             st.subheader('Specimen inputs')
-            index=st.selectbox('UCI row (starts at 0)',list(data.index),index=None,placeholder='Manual entry or choose a record')
+            index=st.selectbox('UCI row (starts at 0)',list(data.index),index=st.session_state.get('example'),placeholder='Manual entry or choose a record')
             fields=st.columns(2)
             values={}
             for i,c in enumerate(COLS):
@@ -143,6 +211,7 @@ def prediction(bundle,data):
                 st.info(f"Original row {index} · class {data.loc[index,'class']}. This label applies to the unedited record.")
         with right:
             st.subheader('Feature profile')
+            html(f'<div class="reader">{notes_scene()}<div>NUMERICAL INPUT ONLY<br><small>Decorative specimen · No photo scan</small></div></div>')
             try:
                 row=validate(values)
             except ValueError:
@@ -166,7 +235,7 @@ def prediction(bundle,data):
             st.error('Model input names do not match the four measurements.')
             return
         scan=left.empty()
-        scan.html('<div class="scan">Comparing the four numbers…</div>')
+        scan.html(f'<div class="arrival">{notes_scene()}<span>Comparing numbers…</span></div>')
         try:
             label=int(model.predict(row)[0])
             score=model.predict_proba(row)[0,label]
@@ -197,7 +266,7 @@ def prediction(bundle,data):
                 two.metric('Model score',f"{result['score']:.3f}")
                 k=bundle['pipeline']['model'].n_neighbors
                 st.write(f"{round(result['score']*k)} of {k} neighbours voted for class {result['label']}.")
-                st.caption('The score is the share of votes for this class. Even 1.000 only means all three agreed. Sample rows may include training data.')
+                st.caption('The uncalibrated score is the share of votes for this class. Even 1.000 only means all three agreed. Sample rows may include training data.')
             with b:
                 st.subheader('What changed the vote?')
                 changes = pd.Series(result['changes'])
@@ -217,9 +286,6 @@ def valid_number(value):
         return np.isfinite(float(value))
     except (ValueError,OverflowError):
         return False
-
-def table(df):
-    st.dataframe(df,hide_index=True,use_container_width=True)
 
 def test_results(metrics):
     correct = metrics['correct']
@@ -260,49 +326,14 @@ def comparison(comp):
     st.write('**Why KNN?** It had the highest average macro F1. We chose it before checking the test set.')
 
 
-def details(comp):
-    st.write('Default means the starting settings. Tuning means trying different settings to find the best validation score.')
-    scores = []
-    for name in ['KNN', 'Tree', 'Forest']:
-        default = comp.loc[name + ' default']
-        tuned = comp.loc[name + ' tuned']
-        scores.append([name, f'{default.accuracy:.2%}', f'{tuned.accuracy:.2%}', f'{tuned.gap*100:+.2f}'])
-    table(pd.DataFrame(scores, columns=['Model','Default','Tuned','Gap (points)']))
-    st.caption('Gap = training accuracy minus validation accuracy after tuning. A large positive gap can mean overfitting, when a model does well on training examples but struggles with new ones.')
-
-    st.subheader('Five rounds of validation')
-    folds = pd.read_csv(R/'folds.csv')
-    folds = folds[folds.candidate.str.endswith(' tuned')]
-    scores = folds.pivot(index='fold', columns='candidate', values='test_accuracy')
-    scores = scores[['KNN tuned','Tree tuned','Forest tuned']]
-    scores.columns = ['KNN','Tree','Forest']
-    table(scores.map(lambda value: f'{value:.2%}').rename_axis('Round').reset_index())
-
-    st.subheader('Settings tried for KNN')
-    st.write('GridSearchCV compared settings using the same five rounds. KNN won with three neighbours, equal votes and the original four inputs.')
-    grid = pd.read_csv(R/'grid_KNN.csv')
-    grid = grid[grid.param_products == 'passthrough'].sort_values('rank_test_f1')
-    settings = grid[['param_model__n_neighbors','param_model__weights','mean_test_f1']].copy()
-    settings.columns = ['Neighbours','Votes','Macro F1']
-    settings['Votes'] = settings['Votes'].replace({'uniform':'Equal','distance':'Closer counts more'})
-    table(settings.round(4))
-    st.caption('See notebook section 6 for all models and the extra features we tested.')
-
-    st.subheader('Validation mistakes')
-    votes = pd.read_csv(R/'oof.csv')
-    errors = votes[votes.KNN != votes['class']]
-    st.write(f'KNN made {len(errors)} mistakes in {len(votes):,} validation predictions. These rows were separate from the final test set.')
-    table(errors[['row','class','KNN']].rename(columns={'row':'Row','class':'Actual','KNN':'Predicted'}))
-
-
 def intelligence(comp, metrics):
-    heading('02 / Results','Model intelligence','In five-fold cross-validation, each model trains on four parts of the data and predicts the fifth. Each part gets a turn as the validation set.')
+    heading('03 / Results','Model intelligence','In five-fold cross-validation, each model trains on four parts of the data and predicts the fifth. Each part gets a turn as the validation set.')
     sub('01 / Compare','How did the three models do after tuning?')
     comparison(comp)
-    with st.expander('Study the results · default vs tuned, five rounds and mistakes'):
-        details(comp)
+    model_study(comp)
     sub('02 / Final test','How well did KNN predict new rows?')
     test_results(metrics)
+    errors_and_report()
     sub('03 / Feature importance','Global sensitivity')
     st.write('Which measurements did KNN rely on most? We shuffled one column at a time and measured how much macro F1 fell.')
     importance = pd.read_csv(R/'importance.csv').mean().sort_values(ascending=False)
@@ -312,6 +343,8 @@ def intelligence(comp, metrics):
 
 def notebook():
     book = json.loads((ROOT/"notebooks/CASH_DNA.ipynb").read_text(encoding="utf8"))
+    html('<div class="eyebrow">04 / Academic record</div>')
+    st.caption('Read-only · Saved execution numbers, source and outputs. Copy a cell or open the full notebook in Colab. No code runs here.')
     st.link_button("Open in Google Colab", "https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA.ipynb")
     short=['Problem','Cleaning','Explore','Prepare','Defaults','Tuning','Errors','Save model','Test','Explain a vote','Conclusion']
     study_notes = {
@@ -343,7 +376,7 @@ def notebook():
                 else:
                     st.markdown(block)
             continue
-        st.caption(f"In [{cell['execution_count']}]")
+        html(f"""<div class="cellno">In [{cell['execution_count']}] &nbsp; · &nbsp; Python</div>""")
         st.code(source,language="python",line_numbers=True,wrap_lines=True)
         for output in cell["outputs"]:
             data = output.get("data",{})
@@ -358,6 +391,13 @@ def notebook():
 def main():
     st.set_page_config(page_title='CASH DNA · Banknote Intelligence Lab',layout='wide',initial_sidebar_state='collapsed')
     page=menu()
+    if page != "Live Prediction":
+        st.session_state.pop("example", None)
+    with st.container(key=f"view{list(PAGES).index(page)}"):
+        content(page)
+
+
+def content(page):
     if page=='ML Notebook':
         with st.container(key='paper'):
             notebook()
@@ -367,7 +407,10 @@ def main():
         comp=pd.read_csv(R/'comparison.csv',index_col='candidate')
         data=pd.read_csv(ROOT/'data/data_banknote_authentication.txt',names=COLS+['class'])
         if page=='Overview':
-            overview(data,comp,m)
+            overview(data,comp,m,bundle)
+        elif page=='Dataset Explorer':
+            heading('01 / Data lab','Dataset explorer','Trace one source row, compare the two classes or explore relationships between image features.')
+            explorer(data,sub)
         elif page=='Live Prediction':
             prediction(bundle,data)
         else:

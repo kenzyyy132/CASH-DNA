@@ -2,7 +2,7 @@ name: Verify CASH DNA
 on:
   workflow_dispatch:
   push:
-    paths: ['.github/workflows/verify.yml', 'app.py', 'artwork.py', 'style.css', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
+    paths: ['.github/workflows/verify.yml', 'app.py', 'artwork.py', 'study_views.py', 'style.css', 'requirements*.txt', 'results/**', 'data/**', '.streamlit/**', 'tests/**', 'notebooks/**']
 permissions:
   contents: read
 jobs:
@@ -33,7 +33,7 @@ jobs:
               page = browser.new_page(viewport={'width':1440,'height':960})
               page.goto('http://127.0.0.1:8501')
               page.get_by_text('Reading the patterns in cash',exact=True).first.wait_for()
-              for name,expected in [('Laboratory','Analyse measurements'),('Intelligence','Global sensitivity'),('ML Notebook','11. Conclusion')]:
+              for name,expected in [('Dataset','Should we add features?'),('Laboratory','Analyse measurements'),('Intelligence','Global sensitivity'),('ML Notebook','11. Conclusion')]:
                   page.locator('[role="radiogroup"]').get_by_text(name,exact=True).first.click()
                   page.get_by_text(expected,exact=True).first.wait_for()
                   assert not page.locator('[data-testid="stException"]').count()
@@ -51,6 +51,10 @@ jobs:
                   print(name,'rendered')
               assert page.locator('[data-testid="stImage"] img').count() >= 8
               assert page.locator('[data-testid="stCode"]').count() >= 12
+              page.locator('.toc a').nth(8).click()
+              page.locator('[role="radiogroup"]').get_by_text('Overview',exact=True).click()
+              page.locator('.art .main-note').wait_for()
+              page.wait_for_function("() => {const hero=document.querySelector('.art'); return hero && hero.getBoundingClientRect().top>=0 && hero.getBoundingClientRect().top<innerHeight}")
               browser.close()
           PY
       - run: uv pip install --python .cloud/bin/python pytest==8.4.1
