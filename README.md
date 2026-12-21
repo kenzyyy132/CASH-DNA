@@ -29,7 +29,7 @@ No local installation is required. [Open Community Cloud](https://share.streamli
 1. Select **Create app** → **Yup, I have an app** → **Paste GitHub URL**.
 2. Paste `https://github.com/kenzyyy132/CASH-DNA/blob/main/app.py`. The corresponding fields are repository `kenzyyy132/CASH-DNA`, branch `main`, main file `app.py`.
 3. Use **Advanced settings** to select Python **3.12**. Leave secrets empty and save. Choose an available subdomain or keep the generated one.
-4. Select **Deploy**. When Overview appears, open Live Prediction, select UCI row 1164 and choose **Analyse measurements**. Expect suspected forgery (class 1), score 1.000 and the local explanation. Check Model Performance and ML Notebook. Verify the public link in a signed-out window before sharing it.
+4. Select **Deploy**. When Overview appears, open Live Prediction, select UCI row 1164 and choose **Analyse measurements**. Expect class 1, score 1.000 and the local explanation. Check Model Performance and ML Notebook. Verify the public link in a signed-out window before sharing it.
 
 The cloud runtime uses requirements.txt and the tracked model, data, results and executed notebook. No system packages, API keys or training step are needed. The dependency check runs in [GitHub Actions](https://github.com/kenzyyy132/CASH-DNA/actions/runs/49899680259). See the [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
@@ -48,7 +48,7 @@ On Linux or macOS replace `.venv\Scripts\python` with `.venv/bin/python`. Use on
 
 ## Reproduce
 
-The repository notebook writes the canonical application result schema. The standalone Colab notebook is a reproduction; never overwrite the deployed results with mismatched files. Open the notebook using the environment above in Jupyter, or follow the [Colab handover](docs/COLAB_HANDOVER.md). Run from top to bottom. The code checks the file hash, partitions distinct inputs with seed 42, learns preprocessing within development folds and saves the locked pipeline. Running again replaces results. The GitHub verification workflow can also be started manually from Actions. The entry point for later Streamlit hosting is app.py with Python 3.12.
+Open the notebook using the environment above in Jupyter, or follow the [Colab handover](docs/COLAB_HANDOVER.md). Run from top to bottom. The code checks the file hash, partitions distinct inputs with seed 42, learns preprocessing within development folds and saves the locked pipeline. Running again replaces results. The GitHub verification workflow can also be started manually from Actions. The entry point for later Streamlit hosting is app.py with Python 3.12.
 
 ## Evidence map
 
@@ -58,4 +58,4 @@ The repository notebook writes the canonical application result schema. The stan
 
 ## Attribution
 
-Volker Lohweg (2012). [Banknote Authentication](https://doi.org/10.24432/C55P57). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original file is unchanged. Derived analyses exclude identical repeat records. UCI's catalogue does not define the code key. A published 2020 correspondence with dataset creator Volker Lohweg and his colleague supports 0 = genuine and 1 = forged. [Label provenance](https://jamesmccaffreyblog.com/2020/08/18/in-the-banknote-authentication-dataset-class-0-is-genuine-authentic/). These are dataset labels, not a guarantee of physical authenticity. Original numeric codes are retained for fitting and now displayed with readable names.
+Volker Lohweg (2012). [Banknote Authentication](https://doi.org/10.24432/C55P57). UCI Machine Learning Repository. [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The original file is unchanged. Derived analyses exclude identical repeat records. Class 0 = Genuine, Class 1 = Forged. [Source](https://jamesmccaffreyblog.com/2020/08/18/in-the-banknote-authentication-dataset-class-0-is-genuine-authentic/).

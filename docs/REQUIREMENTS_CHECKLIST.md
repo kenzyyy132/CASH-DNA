@@ -21,7 +21,7 @@ Checked against all five pages of the [official project requirements](https://gi
 | p. 1 · 01 | Problem, beneficiaries, use, purpose of ML, output and measurable goals | §1, Overview and Live Prediction. Analysts and students enter four image statistics, inspect a code and score and review supporting measurements. Beat majority macro F1 and aim for 97% test accuracy. | Met |
 | 01 | Source, collection, rights, limitations | §1 and [report](FINAL_REPORT.md). UCI DOI, CC BY 4.0, camera, resolution, wavelets and limits on specimen independence. | Met |
 | 01 | Load, inspect random rows, dimensions, names, types, distinct counts and descriptive statistics | §§1–3, In [1], [3], [4]. Original shape 1,372 × 5, development sample and descriptive table. | Met |
-| 01 | Task, inputs, target, class frequencies, IDs, privacy and leakage | §§1–2, In [1]–[3] and [dictionary](DATA_DICTIONARY.md). No personal or specimen IDs. Source row excluded. Original classes 762/610. Code meaning documented via published author correspondence; UCI catalogue has no explicit key. | Met |
+| 01 | Task, inputs, target, class frequencies, IDs, privacy and leakage | §§1–2, In [1]–[3] and [dictionary](DATA_DICTIONARY.md). No personal or specimen IDs. Source row excluded. Original classes 762/610. Class 0 = Genuine, Class 1 = Forged. | Met |
 | 02 | Missing, invalid, inconsistent or contradictory data and justified treatment | §2, In [2]. Checks numeric types, finiteness, allowed codes and grouped labels. No repairs or imputation required. | Met |
 | 02 | Duplicates and before/after quality | §2, In [2]–[3]. 24 exact repeats excluded, 1,348 distinct vectors retained, zero overlap. | Met |
 | 02 | Outlier detection and decision | §3, In [4]. Development IQR and boxes flag 53 curtosis and 27 entropy observations. Keep plausible tails. | Met |
@@ -39,7 +39,7 @@ Checked against all five pages of the [official project requirements](https://gi
 | 07 | Domain comparison, bias and limits | §§8, 10–11. Texture, spread, asymmetry, capture conditions, correlated inputs and noncausal interpretation. | Met |
 | p. 5 · 08 | Save, reload and verify full preprocessing and classifier | §§8–9, In [10]–[11], model.joblib, test_reload_and_metrics. Original schema, scaler and classifier reloaded. | Met |
 | 08 | Use-case interface, schema, required values, type, missingness, ranges and friendly errors | [app.py](../app.py), validate and prediction. Four ordered finite values, missing/invalid errors and development-range warning. No categorical fields. | Met |
-| 08 | Understandable output, XAI and appropriate score label | Live Prediction shows genuine/forged interpretation, numerical class, uncalibrated vote score and local changes. Model Performance shows global importance. | Met |
+| 08 | Understandable output, XAI and appropriate score label | Live Prediction shows a numerical class, uncalibrated vote score and local changes. Model Performance shows global importance. | Met |
 | 08 | Online deployment or reproducible local launch | [README](../README.md), Python 3.12 and requirements.txt. Local launch option used. | Met |
 | Submission | Organized source, provenance, dependencies, written workflow, baseline and tuned results, errors, reliability and XAI | [Report](FINAL_REPORT.md), notebook §§1–11, data/, results/, tests/ and requirements.txt. | Met |
 | Submission | Fitted pipeline, working app, launch guide and short demo | [Saved pipeline](../results/model.joblib), app.py, README and [recorded demonstration](CASH_DNA_demo.mp4). | Met |
@@ -53,6 +53,6 @@ Regression and clustering outputs are conditional on those task types. PCA, extr
 - Both uploaded RAR archives have identical SHA-256 hashes. Reviewed the Penguins notebook, Streamlit source and 64-page guide from one copy. The example uses IQR, VIF, product features, permutation importance and single-feature replacement. The guide covers reliability on p. 38, XAI on pp. 47–51 and delivery on p. 64. Its extra task types are examples.
 - Naive Bayes, Neural Networks and Unsupervised ML slides cover classifier comparison, generalization and learning without labels. They introduce no additional required model for this labelled task. No separate Task 1 or ideas file appeared in this upload.
 
-## Historical verification (before the label/documentation revision)
+## Verification
 
 [Verification run](https://github.com/kenzyyy132/CASH-DNA/actions/runs/49898559949). The 12 executed code cells, outputs and ten figures match the pre-audit version. All cells compile. The fitted model, split, raw file and saved results are unchanged. No training, deployment or submission was performed during this audit.

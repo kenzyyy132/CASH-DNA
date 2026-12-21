@@ -8,13 +8,23 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 R = ROOT / "results"
-from banknote_prediction import FEATURES as COLS, validate, outside_training_range, predict_with_explanation
+COLS = ["variance", "skewness", "curtosis", "entropy"]
 
 @st.cache_resource(show_spinner="CASH DNA · Loading the saved KNN pipeline…")
 def load_model():
     return joblib.load(R/"model.joblib")
 
-from banknote_labels import class_label, prediction_label, LABEL_SOURCE
+def validate(values):
+    if list(values) != COLS:
+        raise ValueError("Use the four fields in model order.")
+    try:
+        row = pd.DataFrame([values], dtype=float)
+    except (ValueError, TypeError, OverflowError):
+        raise ValueError("Enter four numbers.")
+    if not np.isfinite(row.values).all():
+        raise ValueError("All four numbers must be finite.")
+    return row
+
 from study_views import MEANINGS, distribution, explorer, validation_table, model_study, errors_and_report
 from artwork import icon, uri
 from branding import VISUALS, cover, footer, masthead, team_panel, visual
@@ -103,8 +113,7 @@ def overview(data, comp, metrics, bundle):
     with left:
         st.write('A counterfeit can leave a shopkeeper with a loss. Two notes that look alike can have different textures. Could those differences help a reviewer decide which specimens need closer inspection?')
         st.write('We chose this problem because it lets us follow a decision from four measurements to a vote. A wavelet transform picks out image details at different scales. Our Machine Learning coursework gave us a way to test the idea. We cleaned the data, compared three classifiers on the same examples and checked the best one on unseen rows.')
-        st.write('**What we can claim** · We predict the recorded class: 0 = genuine, 1 = forged. This teaching tool cannot verify a photograph or certify cash.')
-    st.markdown(f'[Label provenance]({LABEL_SOURCE}): published correspondence with the dataset creator and his colleague; the UCI catalogue itself does not specify the codes.')
+        st.write('**What we can claim** · Class 0 = Genuine, Class 1 = Forged. This teaching tool cannot verify a photograph or certify cash.')
     with right:
         st.subheader('Inside the collection')
         st.markdown('[Volker Lohweg · UCI Banknote Authentication](https://doi.org/10.24432/C55P57) · CC BY 4.0. An industrial camera recorded the images.')
@@ -159,7 +168,7 @@ def overview(data, comp, metrics, bundle):
         score = example.score_1 if example.predicted == 1 else 1-example.score_1
         changed = score-local.loc[index,feature]
         st.subheader(f'One decision · UCI row {index}')
-        st.write(f"KNN predicted {class_label(example.predicted)} with a vote score of {score:.3f}. The recorded class was {class_label(example.actual)}.")
+        st.write(f"KNN predicted class {int(example.predicted)} with a vote score of {score:.3f}. The recorded class was {int(example.actual)}.")
         st.write(f"Replacing only {feature} with its development median changed the score for that class to {changed:.3f}. This tells us how much that value mattered for this row.")
         st.button('Try this record in the laboratory', on_click=open_example, args=(int(index),),type='primary')
 
@@ -207,7 +216,7 @@ def prediction(bundle,data):
                 values[c]=fields[i%2].text_input(NAMES[i],initial,key=f'{index}-{c}',placeholder='Enter value',help=NOTES[i])
             run=st.button('Analyse measurements',icon=':material/center_focus_strong:',type='primary',use_container_width=True)
             if index is not None and st.checkbox('Reveal source class'):
-                st.info(f"Original row {index} · {class_label(data.loc[index,'class'])}. This label applies to the unedited record.")
+                st.info(f"Original row {index} · class {data.loc[index,'class']}. This label applies to the unedited record.")
         with right:
             st.subheader('Feature profile')
             html(f'<div class="reader"><img src="{visual("inspection")}" alt="Illustrated inspection lens and fictional note"><div>NUMERICAL INPUT ONLY<br><small>Illustration · No photo scan</small></div></div>')
@@ -222,10 +231,9 @@ def prediction(bundle,data):
                 return
             range_chart(row,bundle)
             st.caption('Each dot shows your value between the lowest and highest development values. Values outside this range sit at the edge.')
-            outside=outside_training_range(row,bundle)
+            outside=[c for c in COLS if not bundle['minimum'][c]<=row.at[0,c]<=bundle['maximum'][c]]
             if outside:
                 st.warning('Outside the range used to build the model · '+', '.join(outside)+'. This prediction may be unreliable.')
-                st.caption('Use measurements from the same extraction process. In-range values are not proof of valid inputs.')
     identity=(index,*values.values())
     if st.session_state.get('reading',{}).get('id')!=identity:
         st.session_state.pop('reading',None)
@@ -237,7 +245,13 @@ def prediction(bundle,data):
         scan=left.empty()
         scan.html(f'<div class="arrival">{notes_scene()}<span>Comparing numbers…</span></div>')
         try:
-            label, score, changes = predict_with_explanation(row, bundle)
+            label=int(model.predict(row)[0])
+            score=model.predict_proba(row)[0,label]
+            changes={}
+            for c in COLS:
+                alternative=row.copy()
+                alternative[c]=bundle['median'][c]
+                changes[c]=score-model.predict_proba(alternative)[0,label]
             st.session_state.reading=dict(id=identity,label=label,score=score,changes=changes)
         except (ValueError,OverflowError,FloatingPointError):
             st.error('The model could not process this combination. Check the magnitude and units of the measurements.')
@@ -248,7 +262,7 @@ def prediction(bundle,data):
         result=st.session_state.reading
         if run:
             scan.html(f"""<div class="arrival">{notes_scene()}
-                <span>{class_label(result['label'])} · Score {result['score']:.3f}</span></div>""")
+                <span>Class {result['label']} ({'Genuine' if result['label'] == 0 else 'Forged'}) · Score {result['score']:.3f}</span></div>""")
         left.markdown('[View classification result ↓](#classification-result)')
         html('<div id="classification-result"></div>')
         with st.container(key='result'):
@@ -256,11 +270,10 @@ def prediction(bundle,data):
             with a:
                 html('<div class="eyebrow">Classification result</div>')
                 one,two=st.columns(2)
-                one.metric('Prediction',prediction_label(result['label']))
-                st.caption(class_label(result['label']) + ' · Dataset classification, not physical authentication.')
+                one.metric('Predicted class',str(result['label']))
                 two.metric('Model score',f"{result['score']:.3f}")
                 k=bundle['pipeline']['model'].n_neighbors
-                st.write(f"{round(result['score']*k)} of {k} neighbours voted for {class_label(result['label'])}.")
+                st.write(f"{round(result['score']*k)} of {k} neighbours voted for class {result['label']}.")
                 st.caption('The uncalibrated score is the share of votes for this class. Even 1.000 only means all three agreed. Sample rows may include training data.')
             with b:
                 st.subheader('What changed the vote?')
@@ -273,7 +286,7 @@ def prediction(bundle,data):
                     feature = changes.abs().idxmax()
                     before = round(result['score'] * k)
                     after = round((result['score'] - changes[feature]) * k)
-                    st.write(f"Changing {feature} moved the vote for {class_label(result['label'])} from {before} to {after} out of {k}.")
+                    st.write(f"Changing {feature} moved the vote for class {result['label']} from {before} to {after} out of {k}.")
                     st.caption('Green means the original value helped this class. Gold means it reduced the score. Zero means no change.')
 
 def valid_number(value):
@@ -288,14 +301,14 @@ def test_results(metrics):
     cm = pd.read_csv(R/'matrix.csv', index_col=0).values
     html(f"""<div class="diag">
         <article><h3>Confusion matrix</h3><p>Rows show the actual class. Columns show the prediction.</p>
-        <div class="matrix"><span></span><span>0 · Genuine</span><span>1 · Forged</span>
-        <span>0 · Genuine</span><b>{cm[0,0]}</b><b>{cm[0,1]}</b>
-        <span>1 · Forged</span><b>{cm[1,0]}</b><b>{cm[1,1]}</b></div></article>
+        <div class="matrix"><span></span><span>0</span><span>1</span>
+        <span>0</span><b>{cm[0,0]}</b><b>{cm[0,1]}</b>
+        <span>1</span><b>{cm[1,0]}</b><b>{cm[1,1]}</b></div></article>
         <article><h3>{correct} of {total} correct</h3>
         <p>The green diagonal counts correct answers. The other two boxes count mistakes.</p>
         <p><b>Accuracy</b> · How often was the prediction right?</p>
-        <p><b>Precision</b> · Of the rows predicted as forged, how many really were forged?</p>
-        <p><b>Recall</b> · Of all actual forged examples, how many did KNN find?</p>
+        <p><b>Precision</b> · Of the rows predicted as 1, how many really were 1?</p>
+        <p><b>Recall</b> · Of all actual 1s, how many did KNN find?</p>
         <p><b>F1</b> · A single score that balances precision and recall.</p></article></div>""")
     with st.container(key='metrics'):
         for col, name in zip(st.columns(4), ['accuracy','precision','recall','f1']):
@@ -399,11 +412,7 @@ def content(page):
         with st.container(key='paper'):
             notebook()
     else:
-        try:
-            bundle=load_model()
-        except (OSError, ValueError, ImportError):
-            st.error('The saved model could not be loaded. Check the matching model file and installed dependencies.')
-            return
+        bundle=load_model()
         m=json.loads((R/'metrics.json').read_text())
         comp=pd.read_csv(R/'comparison.csv',index_col='candidate')
         data=pd.read_csv(ROOT/'data/data_banknote_authentication.txt',names=COLS+['class'])

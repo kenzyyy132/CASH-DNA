@@ -3,7 +3,6 @@ from pathlib import Path
 import altair as alt
 import pandas as pd
 import streamlit as st
-from banknote_labels import class_label, LABEL_SOURCE
 
 R = Path(__file__).resolve().parent / 'results'
 FEATURES = ['variance', 'skewness', 'curtosis', 'entropy']
@@ -20,8 +19,8 @@ def distribution(data):
     counts = data['class'].value_counts().reindex([0, 1], fill_value=0)
     if len(data):
         share = counts[0] / len(data)
-        st.html(f"""<div class="balance"><div><b>Genuine (0) · {counts[0]:,}</b>
-          <b>Forged (1) · {counts[1]:,}</b></div>
+        st.html(f"""<div class="balance"><div><b>Class 0 · {counts[0]:,}</b>
+          <b>Class 1 · {counts[1]:,}</b></div>
           <div><i style="width:{share:.3%}"></i></div>
           <div><span>{share:.1%}</span><span>{1-share:.1%}</span></div></div>""")
 
@@ -49,7 +48,7 @@ def explorer(data, sub):
     a,b,c = st.columns([1,1,1.2])
     stages = {'Original':data,'Cleaned':clean,'Development':dev,'Test':test,'Repeated rows':data[data.duplicated()]}
     stage = a.selectbox('Dataset', list(stages))
-    label = b.selectbox('Recorded class', ['Both',0,1], format_func=lambda value: value if value == 'Both' else class_label(value))
+    label = b.selectbox('Recorded class', ['Both',0,1])
     search = c.text_input('Find a row or value', placeholder='Try 1164 or -6.3364').strip()
     rows = stages[stage].rename_axis('row').reset_index()
     if label != 'Both':
@@ -69,10 +68,8 @@ def explorer(data, sub):
         with st.expander('Descriptive statistics for these rows'):
             st.dataframe(rows[FEATURES].describe().T.round(3), use_container_width=True)
     st.subheader('Column guide')
-    for name, note in zip(FEATURES+['class'], MEANINGS+['Target to predict: 0 = genuine, 1 = forged (published author correspondence).']):
+    for name, note in zip(FEATURES+['class'], MEANINGS+['Target to predict. Class 0 = Genuine, Class 1 = Forged.']):
         st.markdown(f'**{name.title()}** · `{data[name].dtype}` &nbsp; {note}')
-    st.caption('These are pre-extracted values. The variance column includes negative values; the exact calculation/normalization is not documented.')
-    st.markdown(f'[Label provenance]({LABEL_SOURCE})')
     sub('03 / One variable', 'What is typical?')
     st.write(f'The charts below always use the {len(dev):,} development samples. The final test rows stay separate. Change a feature to explore its pattern.')
     a,b = st.columns(2)
@@ -90,7 +87,7 @@ def explorer(data, sub):
         st.subheader('Count plot')
         draw(chart.mark_bar(size=56,cornerRadiusTopLeft=4,cornerRadiusTopRight=4).encode(
             x=alt.X('class:N',axis=alt.Axis(labelAngle=0)),y=alt.Y('count()',title='Rows'),color=color,tooltip=['class:N','count()']))
-        st.caption('Each bar counts one class. Both groups have hundreds of examples, with more genuine (class 0) rows.')
+        st.caption('Each bar counts one class. Both groups have hundreds of examples, with more rows in class 0.')
     sub('04 / Two variables', 'Where do the groups overlap?')
     a,b = st.columns(2)
     with a:
@@ -101,7 +98,7 @@ def explorer(data, sub):
     with b:
         st.subheader('Scatter plot')
         draw(chart.mark_circle(size=28,opacity=.62).encode(x=x+':Q',y=y+':Q',color=color,tooltip=[x,y,'class:N']))
-        st.caption('One dot per row. Green is genuine (0) and gold is forged (1). Overlap shows why these two values alone can be hard to classify.')
+        st.caption('One dot per row. Green is class 0 and gold is class 1. Overlap shows why these two values alone can be hard to classify.')
     st.subheader('Average values by class')
     st.dataframe(dev.groupby('class')[FEATURES].mean().round(3),use_container_width=True)
     st.caption('GroupBy puts rows with the same class together. Compare the two means in each column.')
@@ -186,20 +183,12 @@ def model_study(comp):
 def errors_and_report():
     st.subheader('Classification report')
     report = pd.read_csv(R/'report.csv',index_col=0)
-    st.dataframe(report.rename(index={'0':class_label(0),'1':class_label(1)}),use_container_width=True)
+    st.dataframe(report,use_container_width=True)
     st.caption('Support counts test rows. Macro averages give each class the same weight. Weighted averages account for class size.')
     st.subheader('Did KNN ever make mistakes?')
     votes = pd.read_csv(R/'oof.csv')
     wrong = votes[votes.KNN != votes['class']]
     st.write(f"Yes. KNN made {len(wrong)} mistakes in {len(votes):,} validation predictions. These rows were separate from the final test set.")
     for _, row in wrong.iterrows():
-        st.write(f"**Row {int(row.row)}** · actual {class_label(row['class'])}, predicted {class_label(row.KNN)} · variance {row.variance:.4f}, skewness {row.skewness:.4f}")
-    st.write('Both KNN validation mistakes were false positives: genuine examples flagged as forged. A missed forged example would be a false negative.')
+        st.write(f"**Row {int(row.row)}** · actual {int(row['class'])}, predicted {int(row.KNN)} · variance {row.variance:.4f}, skewness {row.skewness:.4f}")
     st.caption('These examples show that a perfect test result does not guarantee every future vote will be right. Validation also helped choose the settings.')
-
-    st.subheader('How reliable was neighbour agreement?')
-    reliability_path = R/'validation_vote_reliability.csv'
-    if reliability_path.exists():
-        reliability = pd.read_csv(reliability_path)
-        st.dataframe(reliability, hide_index=True, use_container_width=True)
-        st.caption('Development out-of-fold diagnostic, using the same tuning folds: 5 split votes and 1,073 unanimous votes. Two unanimous votes were wrong. Small groups and reused folds do not establish calibrated probabilities.')

@@ -2,7 +2,7 @@
 
 **Why use classification?** The outcome is one of two categories. Arithmetic distance between label numbers has no meaning.
 
-**Can we call 1 a forgery?** Yes, in this dataset, based on published correspondence with the dataset's creator and colleague. 0 = genuine, 1 = forged. The UCI catalogue itself has no code key. [Source](https://jamesmccaffreyblog.com/2020/08/18/in-the-banknote-authentication-dataset-class-0-is-genuine-authentic/). The predicted label is not a physical authenticity guarantee.
+**Can we call 1 a forgery?** Yes. Class 0 = Genuine, Class 1 = Forged. [Source](https://jamesmccaffreyblog.com/2020/08/18/in-the-banknote-authentication-dataset-class-0-is-genuine-authentic/).
 
 **Why remove duplicates before splitting?** Otherwise a neighbour could be a copy of the validation point. We kept the first instance of each consistent vector. Separate scans of the same physical specimen could still exist.
 
