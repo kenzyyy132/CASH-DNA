@@ -19,8 +19,8 @@ def distribution(data):
     counts = data['class'].value_counts().reindex([0, 1], fill_value=0)
     if len(data):
         share = counts[0] / len(data)
-        st.html(f"""<div class="balance"><div><b>Class 0 · {counts[0]:,}</b>
-          <b>Class 1 · {counts[1]:,}</b></div>
+        st.html(f"""<div class="balance"><div><b>Genuine (0) · {counts[0]:,}</b>
+          <b>Forged (1) · {counts[1]:,}</b></div>
           <div><i style="width:{share:.3%}"></i></div>
           <div><span>{share:.1%}</span><span>{1-share:.1%}</span></div></div>""")
 
@@ -98,7 +98,7 @@ def explorer(data, sub):
     with b:
         st.subheader('Scatter plot')
         draw(chart.mark_circle(size=28,opacity=.62).encode(x=x+':Q',y=y+':Q',color=color,tooltip=[x,y,'class:N']))
-        st.caption('One dot per row. Green is class 0 and gold is class 1. Overlap shows why these two values alone can be hard to classify.')
+        st.caption('One dot per row. Green is genuine (0) and gold is forged (1). Overlap shows why these two values alone can be hard to classify.')
     st.subheader('Average values by class')
     st.dataframe(dev.groupby('class')[FEATURES].mean().round(3),use_container_width=True)
     st.caption('GroupBy puts rows with the same class together. Compare the two means in each column.')

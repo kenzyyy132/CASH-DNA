@@ -10,7 +10,7 @@ VISUALS = ROOT / 'assets' / 'visuals'
 TEAM = json.loads((ROOT/'assets/team/team.json').read_text(encoding='utf8'))
 LINKS = {
     'GitHub':'https://github.com/kenzyyy132/CASH-DNA',
-    'Google Colab':'https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA.ipynb',
+    'Google Colab':'https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA_Beginner.ipynb',
     'UCI dataset':'https://doi.org/10.24432/C55P57'
 }
 

@@ -14,6 +14,9 @@ COLS = ["variance", "skewness", "curtosis", "entropy"]
 def load_model():
     return joblib.load(R/"model.joblib")
 
+def class_name(code):
+    return {0: 'Genuine', 1: 'Forged'}[int(code)]
+
 def validate(values):
     if list(values) != COLS:
         raise ValueError("Use the four fields in model order.")
@@ -168,7 +171,7 @@ def overview(data, comp, metrics, bundle):
         score = example.score_1 if example.predicted == 1 else 1-example.score_1
         changed = score-local.loc[index,feature]
         st.subheader(f'One decision · UCI row {index}')
-        st.write(f"KNN predicted class {int(example.predicted)} with a vote score of {score:.3f}. The recorded class was {int(example.actual)}.")
+        st.write(f"KNN predicted class {int(example.predicted)} ({class_name(example.predicted)}) with a vote score of {score:.3f}. The recorded class was {int(example.actual)} ({class_name(example.actual)}).")
         st.write(f"Replacing only {feature} with its development median changed the score for that class to {changed:.3f}. This tells us how much that value mattered for this row.")
         st.button('Try this record in the laboratory', on_click=open_example, args=(int(index),),type='primary')
 
@@ -216,7 +219,7 @@ def prediction(bundle,data):
                 values[c]=fields[i%2].text_input(NAMES[i],initial,key=f'{index}-{c}',placeholder='Enter value',help=NOTES[i])
             run=st.button('Analyse measurements',icon=':material/center_focus_strong:',type='primary',use_container_width=True)
             if index is not None and st.checkbox('Reveal source class'):
-                st.info(f"Original row {index} · class {data.loc[index,'class']}. This label applies to the unedited record.")
+                st.info(f"Original row {index} · class {data.loc[index,'class']} ({class_name(data.loc[index,'class'])}). This label applies to the unedited record.")
         with right:
             st.subheader('Feature profile')
             html(f'<div class="reader"><img src="{visual("inspection")}" alt="Illustrated inspection lens and fictional note"><div>NUMERICAL INPUT ONLY<br><small>Illustration · No photo scan</small></div></div>')
@@ -270,7 +273,7 @@ def prediction(bundle,data):
             with a:
                 html('<div class="eyebrow">Classification result</div>')
                 one,two=st.columns(2)
-                one.metric('Predicted class',str(result['label']))
+                one.metric('Predicted class',f"{result['label']} · {class_name(result['label'])}")
                 two.metric('Model score',f"{result['score']:.3f}")
                 k=bundle['pipeline']['model'].n_neighbors
                 st.write(f"{round(result['score']*k)} of {k} neighbours voted for class {result['label']}.")
@@ -300,7 +303,7 @@ def test_results(metrics):
     total = correct + metrics['incorrect']
     cm = pd.read_csv(R/'matrix.csv', index_col=0).values
     html(f"""<div class="diag">
-        <article><h3>Confusion matrix</h3><p>Rows show the actual class. Columns show the prediction.</p>
+        <article><h3>Confusion matrix</h3><p>Rows show the actual class. Columns show the prediction. 0 = Genuine, 1 = Forged.</p>
         <div class="matrix"><span></span><span>0</span><span>1</span>
         <span>0</span><b>{cm[0,0]}</b><b>{cm[0,1]}</b>
         <span>1</span><b>{cm[1,0]}</b><b>{cm[1,1]}</b></div></article>
@@ -350,20 +353,19 @@ def intelligence(comp, metrics):
 
 
 def notebook():
-    book = json.loads((ROOT/"notebooks/CASH_DNA.ipynb").read_text(encoding="utf8"))
+    book = json.loads((ROOT/"notebooks/CASH_DNA_Beginner.ipynb").read_text(encoding="utf8"))
     html(cover())
     st.caption('Read-only · Saved execution numbers, source and outputs. Copy a cell or open the full notebook in Colab. No code runs here.')
-    st.link_button("Open in Google Colab", "https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA.ipynb")
-    short=['Problem','Cleaning','Explore','Prepare','Defaults','Tuning','Errors','Save model','Test','Explain a vote','Conclusion']
+    st.link_button("Open in Google Colab", "https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA_Beginner.ipynb")
+    short=['Problem','Cleaning','Explore','Prepare','Defaults','Tuning','Save model','Test','Explain a vote','Prediction','Conclusion']
     study_notes = {
         2: 'Why remove repeats before splitting? Otherwise the same example could appear in both training and testing.',
         3: 'Start with the axes. Histograms show common values. Boxplots flag unusual ones. A scatter plot shows whether two features help separate the classes.',
         4: 'KNN measures distance. Scaling keeps a feature with large numbers from dominating just because of its units. We learn the scale from training rows only.',
         5: 'The simplest comparison always guesses the more common class. The three models need to do better than that.',
         6: 'GridSearchCV tries combinations of settings. We compare their average scores on the same five validation rounds, keeping test rows aside.',
-        7: 'Look for rows where the predicted class differs from the recorded class. These are mistakes during validation.',
-        8: 'Saving the model and its preprocessing together means new inputs get the same treatment as the training rows.',
-        10: 'Change just one input and predict again. A change in votes tells us that this value mattered for this example.'
+        7: 'Saving the model and its preprocessing together means new inputs get the same treatment as the training rows.',
+        9: 'Change just one input and predict again. A change in votes tells us that this value mattered for this example.'
     }
     html('<nav class="toc" aria-label="Notebook contents">'+''.join(
         f'<a href="#part-{i}"><b>{i+1:02}</b>{name}</a>' for i,name in enumerate(short))+'</nav>')
@@ -374,14 +376,14 @@ def notebook():
             source = source[source.index("## 1. "):]
         if cell["cell_type"]=="markdown":
             for block in source.split("\n## "):
-                if block.startswith("## ") or (block and block[0].isdigit() and ". " in block.splitlines()[0]):
+                if block.startswith('## ') or block.startswith('Conclusion') or (block and block[0].isdigit() and '. ' in block.splitlines()[0]):
                     title,_,body = block.removeprefix("## ").partition("\n")
                     st.header(title,anchor=f"part-{number}")
                     number += 1
                     if number in study_notes:
                         st.caption(study_notes[number])
-                    if number == 9:
-                        st.info('Reading the ROC curve · As we change the score needed to predict class 1, the curve shows how often we catch a real 1 versus how often we mistake a 0 for a 1. AUC measures how well the scores separate the classes. Here, 1.0 means every test 1 scored higher than every test 0.')
+                    if number == 8:
+                        st.info('Reading the ROC curve · As we change the score needed to predict class 1, the curve shows how often we detect forged notes versus how often genuine notes are flagged. AUC measures how well the scores separate the classes. Here, 1.0 means every test 1 scored higher than every test 0.')
                     st.markdown(body)
                 else:
                     st.markdown(block)
