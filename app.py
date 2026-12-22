@@ -362,7 +362,7 @@ def notebook():
         2: 'Why remove repeats before splitting? Otherwise the same example could appear in both training and testing.',
         3: 'Start with the axes. Histograms show common values. Boxplots flag unusual ones. A scatter plot shows whether two features help separate the classes.',
         4: 'KNN measures distance. Scaling keeps a feature with large numbers from dominating just because of its units. We learn the scale from training rows only.',
-        5: 'The simplest comparison always guesses the more common class. The three models need to do better than that.',
+        5: 'Compare each model before and after tuning on the same five folds.',
         6: 'GridSearchCV tries combinations of settings. We compare their average scores on the same five validation rounds, keeping test rows aside.',
         7: 'Saving the model and its preprocessing together means new inputs get the same treatment as the training rows.',
         9: 'Change just one input and predict again. A change in votes tells us that this value mattered for this example.'

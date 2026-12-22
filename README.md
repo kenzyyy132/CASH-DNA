@@ -18,7 +18,7 @@ Eng. Doha Khaled — Teaching Assistant
 
 [Read the executed notebook](notebooks/CASH_DNA_Beginner.ipynb) · [Open in Colab](https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA_Beginner.ipynb) · [Final report](docs/FINAL_REPORT.md) · [Checklist](docs/REQUIREMENTS_CHECKLIST.md)
 
-Can statistical summaries of a specimen image distinguish two categories? This educational lab compares KNN, Decision Tree and Random Forest with majority voting on UCI data. The interface accepts four extracted measurements. It cannot inspect a photograph or certify a banknote.
+Can statistical summaries of a specimen image distinguish two categories? This educational lab compares KNN, Decision Tree and Random Forest on UCI data. The interface accepts four extracted measurements. It cannot inspect a photograph or certify a banknote.
 
 **Selected on development data** · three uniform neighbours, standardised original inputs, mean five-fold accuracy 99.81%. The locked model classified 270 of 270 test vectors correctly. It missed two out-of-fold development examples. These findings apply to this dataset and split.
 

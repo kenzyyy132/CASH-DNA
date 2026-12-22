@@ -18,7 +18,7 @@ Checked against all five pages of the [official project requirements](https://gi
 
 | PDF | Mandatory check | Exact location and evidence | Status |
 |---|---|---|---|
-| p. 1 · 01 | Problem, beneficiaries, use, purpose of ML, output and measurable goals | §1, Overview and Live Prediction. Analysts and students enter four image statistics, inspect a code and score and review supporting measurements. Beat majority macro F1 and aim for 97% test accuracy. | Met |
+| p. 1 · 01 | Problem, beneficiaries, use, purpose of ML, output and measurable goals | §1, Overview and Live Prediction. Analysts and students enter four image statistics, inspect a code and score and review supporting measurements. Aim for 97% test accuracy. | Met |
 | 01 | Source, collection, rights, limitations | §1 and [report](FINAL_REPORT.md). UCI DOI, CC BY 4.0, camera, resolution, wavelets and limits on specimen independence. | Met |
 | 01 | Load, inspect random rows, dimensions, names, types, distinct counts and descriptive statistics | §§1–3, In [1], [3], [4]. Original shape 1,372 × 5, development sample and descriptive table. | Met |
 | 01 | Task, inputs, target, class frequencies, IDs, privacy and leakage | §§1–2, In [1]–[3] and [dictionary](DATA_DICTIONARY.md). No personal or specimen IDs. Source row excluded. Original classes 762/610. Class 0 = Genuine, Class 1 = Forged. | Met |
@@ -31,7 +31,7 @@ Checked against all five pages of the [official project requirements](https://gi
 | 03D | Three or more findings, figure interpretation, feature decisions and risk | §3 after In [4]–[5]. Variance separation, skewness differences, similar entropy means and shared information motivate scaling, joint features and caution over attribution. | Met |
 | p. 3 · 04 | X/y, split, balance and training-only transformations | §§2, 4–5, In [3], [6]–[7]. Seed 42, stratified 1,078/270. No resampling, imputation or encoding needed. Scaling fitted within KNN folds. | Met |
 | 04 | Record and justify additions, modifications and removals. Compare validation | §§4, 6, In [6], [8]. Six products, KNN scaling and no original removals. [Feature comparison](../results/features.csv) favours four original inputs for KNN. | Met |
-| 05 | Three justified algorithms, common inputs, default baselines and suitable CV | §§4–5, In [6]–[7]. Distance vote, single threshold tree and randomized ensemble plus majority. Same five disjoint stratified folds. | Met |
+| 05 | Three justified algorithms, common inputs, default baselines and suitable CV | §§4–5, In [6]–[7]. Distance vote, single threshold tree and randomized ensemble. Same five disjoint stratified folds. | Met |
 | 05 | Training-only search, default vs tuned metrics, runtime, complexity and selection | §§6–8, In [8]–[10]. 12/24/16 configurations. [Comparison](../results/comparison.csv) records time and stored rows or nodes. Three-neighbour KNN leads mean validation macro F1 at 0.99813. | Met |
 | p. 4 · 06 | Validation selection, untouched test, classification metrics and confusion matrix | §§8–9, In [10]–[11]. Locked before test. Accuracy, precision, recall, F1 and ROC AUC all 1.0. Diagonal 148 and 122. | Met |
 | 06 | Error analysis and score reliability | §§7, 9, In [9], [11]. Two out-of-fold KNN errors (349 and 694), no test errors. Only unanimous test votes, no calibration evidence for split votes. | Met |

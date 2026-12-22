@@ -117,14 +117,14 @@ def explorer(data, sub):
     st.write('We tried multiplying pairs of measurements to capture how they work together. The table compares validation macro F1, which gives both classes equal weight. KNN scored higher with the four original measurements, so we kept them.')
 
 def validation_table(comp):
-    names = {'Majority':'Majority class', 'KNN':'KNN', 'Tree':'Decision tree', 'Forest':'Random forest'}
+    names = {'KNN':'KNN', 'Tree':'Decision tree', 'Forest':'Random forest'}
     rows = ''
     for key, name in names.items():
         original = comp.loc[key+' default','accuracy']
-        tuned = '—' if key == 'Majority' else f"{comp.loc[key+' tuned','accuracy']:.2%}"
+        tuned = f"{comp.loc[key+' tuned','accuracy']:.2%}"
         rows += f'<div><b>{name}</b><span>{original:.2%}</span><strong>{tuned}</strong></div>'
     st.html('<div class="scores"><div><b>Mean accuracy</b><span>Default</span><span>Tuned</span></div>'+rows+'</div>')
-    st.caption('Five validation rounds. The baseline always picks the most common training class and has no tuning step.')
+    st.caption('Each model uses the same five validation folds before and after tuning.')
 
 
 def model_study(comp):

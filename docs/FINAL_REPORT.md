@@ -16,7 +16,7 @@ Eng. Doha Khaled — Teaching Assistant
 
 ## Question and scope
 
-Can four image summaries distinguish two banknote specimen classes? For financial analysts and students we compared three supervised classifiers, using majority voting as a reference. Our criterion was to beat majority macro F1 and aim for 97% accuracy on reserved data. This is a numerical decision-support exercise. It does not inspect currency photos.
+Can four image summaries distinguish two banknote specimen classes? For financial analysts and students we compared three supervised classifiers before and after tuning. Our goal was to reach 97% accuracy on reserved data. This is a numerical decision-support exercise. It does not inspect currency photos.
 
 ## Source and integrity
 
@@ -38,7 +38,6 @@ Five-fold stratified validation used the same folds throughout. Scaling was lear
 
 | Candidate | Accuracy | Macro F1 | F1 SD | Gap |
 |---|---:|---:|---:|---:|
-| Majority | 54.73% | .35372 | .00052 | −.0003 |
 | KNN default | 99.44% | .99439 | .00350 | .232 |
 | Tree default | 97.96% | .97942 | .00375 | 2.041 |
 | Forest default | 99.16% | .99159 | .00457 | .835 |
