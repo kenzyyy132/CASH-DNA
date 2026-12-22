@@ -28,6 +28,12 @@ def validate(values):
         raise ValueError("All four numbers must be finite.")
     return row
 
+# A running Streamlit worker may still hold the previous comparison table.
+import study_views
+if not hasattr(study_views, 'MODEL_NAMES'):
+    from importlib import reload
+    reload(study_views)
+
 from study_views import MEANINGS, distribution, explorer, validation_table, model_study, errors_and_report
 from artwork import icon, uri
 from branding import VISUALS, cover, footer, masthead, team_panel, visual
@@ -417,6 +423,7 @@ def content(page):
         bundle=load_model()
         m=json.loads((R/'metrics.json').read_text())
         comp=pd.read_csv(R/'comparison.csv',index_col='candidate')
+        comp.index = comp.index.str.strip().str.replace('Decision Tree ', 'Tree ', regex=False).str.replace('Random Forest ', 'Forest ', regex=False)
         data=pd.read_csv(ROOT/'data/data_banknote_authentication.txt',names=COLS+['class'])
         if page=='Overview':
             overview(data,comp,m,bundle)

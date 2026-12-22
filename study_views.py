@@ -116,10 +116,12 @@ def explorer(data, sub):
     st.dataframe(scores.rename(columns={'passthrough':'Original four','products':'With pair products'}).round(4),use_container_width=True)
     st.write('We tried multiplying pairs of measurements to capture how they work together. The table compares validation macro F1, which gives both classes equal weight. KNN scored higher with the four original measurements, so we kept them.')
 
+MODEL_NAMES = {'KNN':'KNN', 'Tree':'Decision tree', 'Forest':'Random forest'}
+
+
 def validation_table(comp):
-    names = {'KNN':'KNN', 'Tree':'Decision tree', 'Forest':'Random forest'}
     rows = ''
-    for key, name in names.items():
+    for key, name in MODEL_NAMES.items():
         original = comp.loc[key+' default','accuracy']
         tuned = f"{comp.loc[key+' tuned','accuracy']:.2%}"
         rows += f'<div><b>{name}</b><span>{original:.2%}</span><strong>{tuned}</strong></div>'
@@ -149,7 +151,7 @@ def model_study(comp):
     st.subheader('GridSearchCV · which settings worked best?')
     st.write('Start with default settings, then compare combinations using the same five folds. We ranked settings by average macro F1.')
     defaults = {'KNN':KNeighborsClassifier, 'Tree':DecisionTreeClassifier, 'Forest':RandomForestClassifier}
-    labels = {'KNN':'KNN', 'Tree':'Decision tree', 'Forest':'Random forest'}
+    labels = MODEL_NAMES
     hints = {'KNN':'Neighbours sets how many rows vote. Uniform gives each one an equal vote. Distance gives closer rows more weight.',
              'Tree':'Criterion scores each split. Depth limits the number of questions along a path. A leaf is a final group of rows.',
              'Forest':'Estimators counts the trees. Depth limits each tree. A larger minimum leaf size prevents very small groups.'}
