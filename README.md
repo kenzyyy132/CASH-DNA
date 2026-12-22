@@ -29,7 +29,7 @@ No local installation is required. [Open Community Cloud](https://share.streamli
 1. Select **Create app** → **Yup, I have an app** → **Paste GitHub URL**.
 2. Paste `https://github.com/kenzyyy132/CASH-DNA/blob/main/app.py`. The corresponding fields are repository `kenzyyy132/CASH-DNA`, branch `main`, main file `app.py`.
 3. Use **Advanced settings** to select Python **3.12**. Leave secrets empty and save. Choose an available subdomain or keep the generated one.
-4. Select **Deploy**. When Overview appears, open Live Prediction, select UCI row 1164 and choose **Analyse measurements**. Expect class 1, score 1.000 and the local explanation. Check Model Performance and ML Notebook. Verify the public link in a signed-out window before sharing it.
+4. Select **Deploy**. When Overview appears, open Laboratory, select UCI row 1164 and choose **Analyse measurements**. Expect class 1, score 1.000 and the local explanation. Check Intelligence and ML Notebook. Verify the public link in a signed-out window before sharing it.
 
 The cloud runtime uses requirements.txt and the tracked model, data, results and executed notebook. No system packages, API keys or training step are needed. The dependency check runs in [GitHub Actions](https://github.com/kenzyyy132/CASH-DNA/actions/runs/49899680259). See the [Streamlit deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).
 
@@ -48,7 +48,7 @@ On Linux or macOS replace `.venv\Scripts\python` with `.venv/bin/python`. Use on
 
 ## Reproduce
 
-The Colab notebook saves its own results in `cash_dna_colab_results`. To rebuild the application results, open [the original training notebook](notebooks/CASH_DNA.ipynb) using the environment above in Jupyter, or follow the [Colab handover](docs/COLAB_HANDOVER.md). Run from top to bottom. The code checks the file hash, partitions distinct inputs with seed 42, learns preprocessing within development folds and saves the locked pipeline. Running again replaces results. The GitHub verification workflow can also be started manually from Actions. The entry point for later Streamlit hosting is app.py with Python 3.12.
+Open [CASH_DNA_Beginner.ipynb](https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA_Beginner.ipynb) and run the cells in order. The notebook downloads the project ZIP if needed, checks the data and saves the reproduced results in `cash_dna_colab_results`. The final check compares predictions with the deployed project. See the [Colab guide](docs/COLAB_HANDOVER.md).
 
 ## Evidence map
 

@@ -18,11 +18,11 @@ Eng. Doha Khaled — Teaching Assistant
 
 ## Review sequence
 
-1. Read the [executed notebook](../notebooks/CASH_DNA.ipynb) with its saved outputs. No training is needed.
+1. Read the [executed notebook](../notebooks/CASH_DNA_Beginner.ipynb) with its saved outputs. No training is needed.
 2. Open Dataset to inspect the original UCI data, duplicate removal and development charts.
-3. In Laboratory choose row 1164, select **Analyse measurements**, then reveal its source class. The vote score is the fraction of neighbours that agree.
+3. In Laboratory choose row 1164, select **Analyse measurements**, then inspect the vote and local explanation. The vote score is the fraction of neighbours that agree.
 4. In Intelligence compare the five validation folds with the separate test set. The original KNN averaged 99.81% validation accuracy and classified all 270 test rows correctly.
-5. The [discussion questions](DISCUSSION_QUESTIONS.md) and [study notes](STUDY_NOTES.md) support oral review. The archived demonstration predates the current visual design.
+5. The [discussion questions](DISCUSSION_QUESTIONS.md) and [study notes](STUDY_NOTES.md) support oral review. [Watch the current demo](CASH_DNA_demo.mp4) or [open Colab](https://colab.research.google.com/github/kenzyyy132/CASH-DNA/blob/main/notebooks/CASH_DNA_Beginner.ipynb).
 
 ## Credits and privacy
 
